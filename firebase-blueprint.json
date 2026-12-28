@@ -1,0 +1,451 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized administrator account mapping",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Verified administrator email" },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Platform-wide reward conversion rates, limits, and announcements",
+      "type": "object",
+      "properties": {
+        "pointsPerKes": { "type": "integer", "description": "Number of points equal to 1 KES" },
+        "dailyCheckInPoints": { "type": "integer", "description": "Base reward for daily check-in" },
+        "streakBonusPoints": { "type": "integer", "description": "Additional points per streak day" },
+        "adRewardPoints": { "type": "integer", "description": "Points per verified partner ad completion" },
+        "dailyAdLimit": { "type": "integer", "description": "Max ad completions per day" },
+        "adsEnabled": { "type": "boolean", "description": "Whether ad network integration is active" },
+        "referralBonusPoints": { "type": "integer", "description": "Points credited when referral is verified" },
+        "minWithdrawalKes": { "type": "integer", "description": "Minimum withdrawal request in KES" },
+        "dailyEarningLimitPoints": { "type": "integer", "description": "Daily earning ceiling in points" },
+        "appAnnouncement": { "type": "string", "description": "Optional banner announcement" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "pointsPerKes",
+        "dailyCheckInPoints",
+        "streakBonusPoints",
+        "adRewardPoints",
+        "dailyAdLimit",
+        "adsEnabled",
+        "referralBonusPoints",
+        "minWithdrawalKes",
+        "dailyEarningLimitPoints",
+        "appAnnouncement",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, role, and earner wallet ledger summary",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "accountRole": { "type": "string", "enum": ["", "earner", "promoter"] },
+        "referralCode": { "type": "string" },
+        "referredByCode": { "type": "string" },
+        "referredByUid": { "type": "string" },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "pointsBalance": { "type": "integer" },
+        "pendingPoints": { "type": "integer" },
+        "totalEarnedPoints": { "type": "integer" },
+        "todayEarnedPoints": { "type": "integer" },
+        "dailyEarnedDate": { "type": "string" },
+        "lastCheckInDate": { "type": "string" },
+        "lastCheckInAt": { "type": "string", "format": "date-time" },
+        "checkInStreak": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "email",
+        "displayName",
+        "referralCode",
+        "referredByCode",
+        "referredByUid",
+        "accountStatus",
+        "pointsBalance",
+        "pendingPoints",
+        "totalEarnedPoints",
+        "todayEarnedPoints",
+        "dailyEarnedDate",
+        "lastCheckInDate",
+        "checkInStreak",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromoterProfile": {
+      "title": "PromoterProfile",
+      "description": "Business/advertiser metadata for Promoter accounts",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "businessCategory": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "bio": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "businessName", "businessCategory", "websiteUrl", "contactPhone", "bio", "createdAt", "updatedAt"]
+    },
+    "AdvertisingWallet": {
+      "title": "AdvertisingWallet",
+      "description": "Separate promoter advertising budget wallet in KES",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "availableBalanceKes": { "type": "integer" },
+        "reservedBalanceKes": { "type": "integer" },
+        "totalDepositedKes": { "type": "integer" },
+        "totalSpentKes": { "type": "integer" },
+        "totalRefundedKes": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "availableBalanceKes", "reservedBalanceKes", "totalDepositedKes", "totalSpentKes", "totalRefundedKes", "updatedAt"]
+    },
+    "AdWalletTransaction": {
+      "title": "AdWalletTransaction",
+      "description": "Immutable advertising wallet ledger record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["DEPOSIT_PENDING", "DEPOSIT_VERIFIED", "DEPOSIT_REJECTED", "CAMPAIGN_RESERVE", "CAMPAIGN_SPEND", "CAMPAIGN_REFUND", "ADMIN_ADJUSTMENT"]
+        },
+        "title": { "type": "string" },
+        "amountKes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "completed", "reversed", "rejected"] },
+        "referenceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "amountKes", "status", "referenceId", "createdAt"]
+    },
+    "DepositRequest": {
+      "title": "DepositRequest",
+      "description": "Promoter M-Pesa deposit awaiting server webhook or admin verification",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "method": { "type": "string", "enum": ["mpesa"] },
+        "phoneNumber": { "type": "string" },
+        "mpesaReceiptCode": { "type": "string" },
+        "amountKes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending_verification", "verified", "rejected"] },
+        "adminNote": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userDisplayName", "method", "phoneNumber", "mpesaReceiptCode", "amountKes", "status", "adminNote", "reviewedBy", "createdAt", "updatedAt"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Promoter advertising campaign reviewed by administrators before going live",
+      "type": "object",
+      "properties": {
+        "promoterUid": { "type": "string" },
+        "businessName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "platform": { "type": "string", "enum": ["TikTok", "Instagram", "YouTube", "Facebook", "Website", "Other"] },
+        "campaignType": { "type": "string", "enum": ["Watch Sponsored Content", "Visit Business Website", "Share Approved Content", "Create Sponsored Content", "Creator Promotion", "Product Feedback"] },
+        "targetUrl": { "type": "string" },
+        "instructions": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "rewardPerParticipantKes": { "type": "integer" },
+        "requiredParticipants": { "type": "integer" },
+        "totalBudgetKes": { "type": "integer" },
+        "remainingBudgetKes": { "type": "integer" },
+        "approvedParticipantsCount": { "type": "integer" },
+        "pendingSubmissionsCount": { "type": "integer" },
+        "durationDays": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "pending_approval", "approved", "active", "paused", "completed", "rejected", "cancelled"] },
+        "rejectionReason": { "type": "string" },
+        "adminNote": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "promoterUid", "businessName", "title", "description", "platform", "campaignType",
+        "targetUrl", "instructions", "rewardPerParticipantKes", "requiredParticipants",
+        "totalBudgetKes", "remainingBudgetKes", "approvedParticipantsCount", "pendingSubmissionsCount",
+        "durationDays", "status", "rejectionReason", "adminNote", "reviewedBy", "createdAt", "updatedAt"
+      ]
+    },
+    "CampaignSubmission": {
+      "title": "CampaignSubmission",
+      "description": "Earner participation proof for a promotional campaign (deterministic key campaignId_earnerUid)",
+      "type": "object",
+      "properties": {
+        "campaignId": { "type": "string" },
+        "campaignTitle": { "type": "string" },
+        "businessName": { "type": "string" },
+        "platform": { "type": "string" },
+        "campaignType": { "type": "string" },
+        "promoterUid": { "type": "string" },
+        "earnerUid": { "type": "string" },
+        "earnerDisplayName": { "type": "string" },
+        "rewardKes": { "type": "integer" },
+        "rewardPoints": { "type": "integer" },
+        "proofText": { "type": "string" },
+        "proofUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "campaignId", "campaignTitle", "businessName", "platform", "campaignType",
+        "promoterUid", "earnerUid", "earnerDisplayName", "rewardKes", "rewardPoints",
+        "proofText", "status", "adminNote", "reviewedBy", "createdAt", "updatedAt"
+      ]
+    },
+    "CampaignReport": {
+      "title": "CampaignReport",
+      "description": "User report flagging a suspicious or policy-violating campaign",
+      "type": "object",
+      "properties": {
+        "campaignId": { "type": "string" },
+        "campaignTitle": { "type": "string" },
+        "reporterUid": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "resolved", "dismissed"] },
+        "adminNote": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["campaignId", "campaignTitle", "reporterUid", "reason", "status", "adminNote", "reviewedBy", "createdAt", "updatedAt"]
+    },
+    "RoleChangeRequest": {
+      "title": "RoleChangeRequest",
+      "description": "User request to switch between Earner and Promoter roles preserving account history",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "currentRole": { "type": "string", "enum": ["earner", "promoter"] },
+        "requestedRole": { "type": "string", "enum": ["earner", "promoter"] },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userDisplayName", "currentRole", "requestedRole", "reason", "status", "adminNote", "reviewedBy", "createdAt", "updatedAt"]
+    },
+    "ReferralCode": {
+      "title": "ReferralCode",
+      "description": "Public referral code lookup document containing no private PII",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "ownerDisplayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "ownerDisplayName", "createdAt"]
+    },
+    "CheckInRecord": {
+      "title": "CheckInRecord",
+      "description": "Immutable daily check-in claim keyed by YYYY-MM-DD",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "rewardPoints": { "type": "integer" },
+        "streakDay": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "rewardPoints", "streakDay", "createdAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable earner wallet transaction audit record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["CHECK_IN", "TASK_REWARD", "REFERRAL_BONUS", "WITHDRAWAL_HOLD", "WITHDRAWAL_REFUND", "WITHDRAWAL_PAID", "ADMIN_ADJUSTMENT"]
+        },
+        "title": { "type": "string" },
+        "pointsAmount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["completed", "pending", "reversed"] },
+        "referenceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "pointsAmount", "status", "referenceId", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification entry for a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["welcome", "checkin", "task", "referral", "withdrawal", "announcement", "campaign", "deposit", "role"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "category", "read", "createdAt"]
+    },
+    "RewardTask": {
+      "title": "RewardTask",
+      "description": "Administrator-managed social media and promotional task",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["Instagram", "TikTok", "YouTube", "Website", "Other"] },
+        "rewardPoints": { "type": "integer" },
+        "targetUrl": { "type": "string" },
+        "maxCompletions": { "type": "integer" },
+        "completionsCount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "description", "category", "rewardPoints", "targetUrl",
+        "maxCompletions", "completionsCount", "active", "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "TaskSubmission": {
+      "title": "TaskSubmission",
+      "description": "User proof submission awaiting administrator review",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string" },
+        "taskTitle": { "type": "string" },
+        "taskCategory": { "type": "string" },
+        "userId": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "rewardPoints": { "type": "integer" },
+        "proofText": { "type": "string" },
+        "proofUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "taskId", "taskTitle", "taskCategory", "userId", "userDisplayName",
+        "rewardPoints", "proofText", "status", "adminNote", "reviewedBy", "createdAt", "updatedAt"
+      ]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Referral tracking record keyed by referred user UID",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string" },
+        "referrerCode": { "type": "string" },
+        "referredUid": { "type": "string" },
+        "referredName": { "type": "string" },
+        "bonusPoints": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referrerCode", "referredUid", "referredName", "bonusPoints", "status", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "User payout request for manual admin settlement via M-Pesa or PayPal",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userDisplayName": { "type": "string" },
+        "method": { "type": "string", "enum": ["mpesa", "paypal"] },
+        "paymentDetail": { "type": "string" },
+        "amountPoints": { "type": "integer" },
+        "amountKes": { "type": "integer" },
+        "pointsPerKes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "paid"] },
+        "adminNote": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "userDisplayName", "method", "paymentDetail", "amountPoints",
+        "amountKes", "pointsPerKes", "status", "adminNote", "reviewedBy", "createdAt", "updatedAt"
+      ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "System announcement managed by administrators",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "priority": { "type": "string", "enum": ["info", "promo", "alert"] },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "priority", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security audit log of administrator actions",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "adminEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "adminEmail", "action", "targetType", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminRole" }, "description": "Administrator role registry" },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/AppSettings" }, "description": "Global platform configuration (doc id: app)" },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Private user account, role, and earner wallet summary" },
+    "/promoter_profiles/{userId}": { "schema": { "$ref": "#/entities/PromoterProfile" }, "description": "Promoter business profiles" },
+    "/advertising_wallets/{userId}": { "schema": { "$ref": "#/entities/AdvertisingWallet" }, "description": "Separate promoter advertising wallets in KES" },
+    "/advertising_wallets/{userId}/transactions/{txId}": { "schema": { "$ref": "#/entities/AdWalletTransaction" }, "description": "Advertising wallet transaction ledger" },
+    "/deposit_requests/{depositId}": { "schema": { "$ref": "#/entities/DepositRequest" }, "description": "Promoter M-Pesa deposit verification requests" },
+    "/campaigns/{campaignId}": { "schema": { "$ref": "#/entities/Campaign" }, "description": "Promoter social media advertising campaigns" },
+    "/campaign_submissions/{submissionId}": { "schema": { "$ref": "#/entities/CampaignSubmission" }, "description": "Earner campaign participation proofs" },
+    "/campaign_reports/{reportId}": { "schema": { "$ref": "#/entities/CampaignReport" }, "description": "Reported suspicious campaigns" },
+    "/role_change_requests/{requestId}": { "schema": { "$ref": "#/entities/RoleChangeRequest" }, "description": "Requests to switch account role" },
+    "/referral_codes/{code}": { "schema": { "$ref": "#/entities/ReferralCode" }, "description": "Public referral code directory" },
+    "/users/{userId}/check_ins/{dateKey}": { "schema": { "$ref": "#/entities/CheckInRecord" }, "description": "Daily check-in ledger" },
+    "/users/{userId}/transactions/{txId}": { "schema": { "$ref": "#/entities/WalletTransaction" }, "description": "Earner wallet transaction history" },
+    "/users/{userId}/notifications/{notifId}": { "schema": { "$ref": "#/entities/AppNotification" }, "description": "User in-app notifications" },
+    "/tasks/{taskId}": { "schema": { "$ref": "#/entities/RewardTask" }, "description": "Admin-managed social media task marketplace" },
+    "/task_submissions/{submissionId}": { "schema": { "$ref": "#/entities/TaskSubmission" }, "description": "User task completion proof" },
+    "/referrals/{referralId}": { "schema": { "$ref": "#/entities/ReferralRecord" }, "description": "Referral attribution and reward records" },
+    "/withdrawals/{withdrawalId}": { "schema": { "$ref": "#/entities/WithdrawalRequest" }, "description": "M-Pesa and PayPal withdrawal requests" },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/Announcement" }, "description": "Platform announcements" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable admin security audit trail" }
+  }
+}
